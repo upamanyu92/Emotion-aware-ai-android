@@ -1,10 +1,9 @@
 # syntax=docker/dockerfile:1
 # ---------------------------------------------------------------------------
 # Android build environment
-# JDK 17 + Android SDK (platform-35, build-tools-35.0.0, NDK 26.1, CMake 3.22.1)
-# Supports Android 11–15 natively (minSdk=30, targetSdk=35 / API 30–35).
-# Android 16 (API 36) devices run APKs built with targetSdk=35 via forward
-# compatibility, so all Android 11–16 devices are covered.
+# JDK 17 + Android SDK (platform-36, build-tools-35.0.0, NDK 26.1, CMake 3.22.1)
+# Builds with compileSdk=36 / targetSdk=36 (minSdk=30), which is what Google Play
+# requires for app updates since 31 Aug 2026.
 #
 # Build image:
 #   docker build -t android-builder .
@@ -43,7 +42,7 @@ RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" && \
 RUN yes | sdkmanager --licenses > /dev/null 2>&1 && \
     sdkmanager \
         "platform-tools" \
-        "platforms;android-35" \
+        "platforms;android-36" \
         "build-tools;35.0.0" \
         "ndk;26.1.10909125" \
         "cmake;3.22.1"
