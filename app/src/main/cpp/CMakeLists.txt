@@ -20,6 +20,10 @@ add_library(
     llm_engine.cpp
 )
 
+# Google Play requires native libraries of apps targeting Android 15+ to support 16 KB memory pages.
+# NDK 26 links with 4 KB alignment by default, so ask the linker for 16 KB.
+target_link_options(llm_engine PRIVATE "-Wl,-z,max-page-size=16384")
+
 # Link against Android log
 target_link_libraries(
     llm_engine
