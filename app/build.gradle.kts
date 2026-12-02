@@ -10,6 +10,8 @@ android {
     namespace = "com.example.emotionawareai"
     compileSdk = 36
     buildToolsVersion = "35.0.0"
+    // AGP 8.13 defaults to NDK 27, which the CI image does not install. Keep the NDK the Dockerfile provides.
+    ndkVersion = "26.1.10909125"
 
     val keystoreFile = System.getenv("KEYSTORE_FILE")
     val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
