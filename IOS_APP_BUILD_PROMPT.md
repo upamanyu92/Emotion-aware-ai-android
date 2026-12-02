@@ -13,7 +13,7 @@ Work incrementally. After each milestone: build, run unit tests, fix, commit. Do
 ## Product behaviour (mirror the Android app)
 
 1. **Chat**: streaming assistant replies, message bubbles, per-message feedback (thumbs + reason sheet).
-2. **Emotion awareness**: front-camera facial emotion + optional voice tone signal feed into the prompt as context. A small emotion indicator is shown in the UI. Camera analysis is opt-in and rate-limited.
+2. **Emotion awareness**: front-camera facial emotion (off at launch; user-toggled) + optional voice tone signal feed into the prompt as context. A small emotion indicator is shown in the UI. Camera analysis is opt-in and rate-limited.
 3. **Voice**: speech-to-text input, push-to-talk and continuous "voice mode" overlay with auto-restart and error recovery; spoken replies via TTS.
 4. **Long-term memory**: extracted memory fragments (keywords/facts) are stored and injected into later prompts.
 5. **Diary, Mood check-ins, Goals, Weekly Insights**: tabs mirroring `DiaryScreen`, `GoalsScreen`, `InsightsScreen`, daily check-in sheet, weekly insight generation from stored data.
@@ -54,6 +54,7 @@ Work incrementally. After each milestone: build, run unit tests, fix, commit. Do
 
 - **Facial emotion**: iOS has no built-in emotion classifier. Recommended: `ARKit` `ARFaceTrackingConfiguration` blendshapes on TrueDepth devices, mapped to the same `Emotion` enum as Android via a pure, unit-tested function (`BlendShapeEmotionMapper`). Fallback for non-TrueDepth devices: AVCaptureSession + Vision `VNDetectFaceLandmarksRequest` with a rule-based landmark-geometry mapper (no trained model, no MediaPipe). Put all of this behind `protocol EmotionDetector`; include a test double. Apple Intelligence text models cannot consume images, so camera signals are reduced to a text description (e.g. "user appears tired, low brightness") that is fed to the model as context.
 - **Activity/caption**: Vision body pose (`VNDetectHumanBodyPoseRequest`) -> `ActivityAnalyzer` -> `ActivityCaption`, same overlay concept as Android.
+- **Camera is OFF every time the app starts.** The camera session must not start, and no preview, overlay, emotion indicator or activity caption may appear, until the user switches the camera on with a toggle on the chat screen (top bar or toolbar button, with an accessibility label and a clear on/off state). Do not persist the "on" state across launches (always initialise to off); the toggle is per-session. Request camera permission lazily on the first switch-on, not at onboarding. When switched off, or when the app backgrounds, stop the `ARSession`/`AVCaptureSession` immediately, release buffers, and clear the emotion/activity context so stale signals never reach the prompt. Without camera signals the prompt simply omits the emotion/activity lines. Add unit tests: initial camera state is off, toggle on/off starts/stops the detector (via the test double), and background transition stops it.
 - Rate-limit internally (config `maxFPS`), publish via `AsyncStream` with latest-only buffering. Do not retain or save camera frames; respect buffer ownership (never hold `CVPixelBuffer`s past the callback).
 - **Voice tone**: `AudioToneAnalyzer` equivalent using `AVAudioEngine` taps (pitch/energy features), optional.
 
